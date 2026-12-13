@@ -1,0 +1,36 @@
+@model ReservationListVm
+@{ ViewData["Title"] = "Mes réservations"; }
+<h1 class="h4 mb-3">Mes réservations</h1>
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-4"><input name="search" value="@Model.Search" class="form-control" placeholder="Référence ou numéro de chambre" /></div>
+    <div class="col-md-3"><select name="status" class="form-select">
+        <option value="">Tous les statuts</option>
+        @foreach (var s in Enum.GetNames<ReservationStatus>()) { <option value="@s" selected="@(Model.Status == s)">@s</option> }
+    </select></div>
+    <div class="col-md-3"><select name="sort" class="form-select">
+        <option value="date_desc" selected="@(Model.Sort == "date_desc")">Date : récentes d'abord</option>
+        <option value="date_asc" selected="@(Model.Sort == "date_asc")">Date : anciennes d'abord</option>
+        <option value="total_asc" selected="@(Model.Sort == "total_asc")">Montant croissant</option>
+        <option value="total_desc" selected="@(Model.Sort == "total_desc")">Montant décroissant</option>
+    </select></div>
+    <div class="col-md-2"><button class="btn btn-brand w-100">Filtrer</button></div>
+</form>
+<table class="table table-striped align-middle">
+    <thead><tr><th>Référence</th><th>Chambre</th><th>Arrivée</th><th>Départ</th><th>Statut</th><th>Total</th><th></th></tr></thead>
+    <tbody>
+    @foreach (var r in Model.Items)
+    {
+        <tr><td>@r.Reference</td><td>@r.Room.Number</td><td>@r.CheckIn.ToString("dd/MM/yyyy")</td><td>@r.CheckOut.ToString("dd/MM/yyyy")</td>
+            <td>@r.Status</td><td>@r.TotalAmount.ToString("0.00") DH</td>
+            <td><a asp-action="Details" asp-route-id="@r.Id">Détails</a></td></tr>
+    }
+    @if (!Model.Items.Any()) { <tr><td colspan="7" class="text-center text-muted">Aucune réservation.</td></tr> }
+    </tbody>
+</table>
+<nav><ul class="pagination">
+    @for (int i = 1; i <= Model.Pages; i++)
+    {
+        <li class="page-item @(i == Model.Page ? "active" : "")">
+            <a class="page-link" asp-action="Index" asp-route-page="@i" asp-route-search="@Model.Search" asp-route-status="@Model.Status" asp-route-sort="@Model.Sort">@i</a></li>
+    }
+</ul></nav>

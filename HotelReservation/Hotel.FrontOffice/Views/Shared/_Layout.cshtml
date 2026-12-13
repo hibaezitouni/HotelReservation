@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Hôtel</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <style> .brand { background:#6BA43A; } .btn-brand { background:#6BA43A; color:#fff; } .btn-brand:hover { background:#578a2e; color:#fff; } </style>
+</head>
+<body>
+<nav class="navbar navbar-expand navbar-dark brand mb-4">
+    <div class="container">
+        <a class="navbar-brand fw-bold" asp-controller="Home" asp-action="Index">🏨 Hôtel</a>
+        <div class="navbar-nav ms-auto align-items-center">
+            @if (User.Identity.IsAuthenticated)
+            {
+                <a class="nav-link" asp-controller="Reservations" asp-action="Index">Mes réservations</a>
+                <span class="nav-link disabled text-white">@User.Identity.Name</span>
+                <form asp-controller="Account" asp-action="Logout" method="post" class="d-inline">
+                    <button class="btn btn-sm btn-light">Déconnexion</button>
+                </form>
+            }
+            else
+            {
+                <a class="nav-link" asp-controller="Account" asp-action="Login">Connexion</a>
+                <a class="nav-link" asp-controller="Account" asp-action="Register">Créer un compte</a>
+            }
+        </div>
+    </div>
+</nav>
+<main class="container">
+    @if (TempData["Success"] != null) { <div class="alert alert-success">@TempData["Success"]</div> }
+    @if (TempData["Error"] != null) { <div class="alert alert-danger">@TempData["Error"]</div> }
+    @RenderBody()
+</main>
+<footer class="container text-center text-muted my-5 small">EMSI — Mini-projet DotNet — Application de réservation d'hôtel</footer>
+</body>
+</html>

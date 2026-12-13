@@ -1,0 +1,83 @@
+@model SearchVm
+@{ ViewData["Title"] = "Accueil"; }
+<div class="p-4 mb-4 rounded text-white brand">
+    <h1 class="h3">Réservez votre chambre en ligne</h1>
+    <p class="mb-0">Choisissez vos dates : nous affichons les chambres réellement disponibles.</p>
+</div>
+
+<form method="get" class="row g-2 mb-4 align-items-end">
+    <div class="col-md-3"><label class="form-label">Arrivée</label>
+        <input type="date" id="checkIn" name="checkIn" class="form-control" value="@Model.CheckIn.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-md-3"><label class="form-label">Départ</label>
+        <input type="date" id="checkOut" name="checkOut" class="form-control" value="@Model.CheckOut.ToString("yyyy-MM-dd")" /></div>
+    <div class="col-md-3"><label class="form-label">Type de chambre</label>
+        <select name="typeId" class="form-select">
+            <option value="">Tous les types</option>
+            @foreach (var t in Model.Types)
+            {
+                <option value="@t.Id" selected="@(Model.TypeId == t.Id)">@t.Name — @t.PricePerNight.ToString("0") DH/nuit</option>
+            }
+        </select></div>
+    <div class="col-md-3"><button class="btn btn-brand w-100">Rechercher</button></div>
+</form>
+
+@if (Model.Error != null) { <div class="alert alert-warning">@Model.Error</div> }
+
+@if (!Model.Searched)
+{
+    <h2 class="h5 mb-3">Nos types de chambres</h2>
+    <div class="row">
+    @foreach (var t in Model.Types)
+    {
+        <div class="col-md-4 mb-3"><div class="card h-100">
+            @if (!string.IsNullOrEmpty(t.ImagePath) && t.ImagePath.StartsWith("http")) { <img src="@t.ImagePath" class="card-img-top" alt="@t.Name" /> }
+            <div class="card-body"><h3 class="h5">@t.Name</h3><p>@t.Description</p>
+                <p class="mb-0"><strong>@t.PricePerNight.ToString("0") DH</strong> / nuit — @t.Capacity personne(s)</p></div>
+        </div></div>
+    }
+    </div>
+}
+else if (Model.Error == null)
+{
+    <h2 class="h5 mb-3">@Model.Rooms.Count chambre(s) disponible(s) du @Model.CheckIn.ToString("dd/MM/yyyy") au @Model.CheckOut.ToString("dd/MM/yyyy")</h2>
+    <div class="row">
+    @foreach (var r in Model.Rooms)
+    {
+        <div class="col-md-4 mb-3"><div class="card h-100"><div class="card-body">
+            <h3 class="h5">Chambre @r.Number</h3>
+            <p class="mb-1">@r.RoomType.Name — étage @r.Floor — @r.RoomType.Capacity personne(s)</p>
+            <p>@r.RoomType.Description</p>
+            <p><strong>@((Model.Nights * r.RoomType.PricePerNight).ToString("0")) DH</strong> pour @Model.Nights nuit(s)</p>
+            <a class="btn btn-brand" asp-controller="Reservations" asp-action="Create" asp-route-roomId="@r.Id"
+               asp-route-checkIn="@Model.CheckIn.ToString("yyyy-MM-dd")" asp-route-checkOut="@Model.CheckOut.ToString("yyyy-MM-dd")">Réserver</a>
+        </div></div></div>
+    }
+    </div>
+}
+
+<script>
+    const arrivee = document.getElementById('checkIn');
+    const depart  = document.getElementById('checkOut');
+
+    // l'arrivée ne peut pas être dans le passé
+    const today = new Date().toISOString().split('T')[0];
+    arrivee.min = today;
+
+    function majDepart() {
+        if (!arrivee.value) return;
+
+        // le départ doit être au minimum le lendemain de l'arrivée
+        const min = new Date(arrivee.value);
+        min.setDate(min.getDate() + 1);
+        const minStr = min.toISOString().split('T')[0];
+        depart.min = minStr;
+
+        // si le départ est invalide, on le corrige automatiquement
+        if (!depart.value || depart.value < minStr) {
+            depart.value = minStr;
+        }
+    }
+
+    arrivee.addEventListener('change', majDepart);
+    majDepart();
+</script>

@@ -1,0 +1,16 @@
+@model Reservation
+@{ ViewData["Title"] = "Réservation " + Model.Reference; double paid = Model.Payments.Sum(p => p.Amount); }
+<h1 class="h4 mb-3">Réservation @Model.Reference</h1>
+<div class="card mb-3"><div class="card-body">
+    <p class="mb-1">Chambre <strong>@Model.Room.Number</strong> (@Model.Room.RoomType.Name)</p>
+    <p class="mb-1">Du @Model.CheckIn.ToString("dd/MM/yyyy") au @Model.CheckOut.ToString("dd/MM/yyyy") — @Model.Nights nuit(s)</p>
+    <p class="mb-1">Statut : <span class="badge bg-secondary">@Model.Status</span></p>
+    <p class="mb-0">Total : @Model.TotalAmount.ToString("0.00") DH — Payé : @paid.ToString("0.00") DH</p>
+</div></div>
+<a class="btn btn-brand" asp-action="Voucher" asp-route-id="@Model.Id">Télécharger le bon (PDF + QR Code)</a>
+@if ((Model.Status == ReservationStatus.Pending || Model.Status == ReservationStatus.Confirmed) && Model.CheckIn > DateTime.Today)
+{
+    <form asp-action="Cancel" asp-route-id="@Model.Id" method="post" class="d-inline"
+          onsubmit="return confirm('Annuler cette réservation ?');"><button class="btn btn-outline-danger">Annuler</button></form>
+}
+<a class="btn btn-outline-secondary" asp-action="Index">Mes réservations</a>

@@ -1,0 +1,15 @@
+@model CreateReservationVm
+@{ ViewData["Title"] = "Confirmer la réservation"; }
+<h1 class="h4 mb-3">Confirmer votre réservation</h1>
+<div class="card mb-3"><div class="card-body">
+    <p class="mb-1"><strong>Chambre @Model.Room.Number</strong> — @Model.Room.RoomType.Name</p>
+    <p class="mb-1">Du @Model.CheckIn.ToString("dd/MM/yyyy") au @Model.CheckOut.ToString("dd/MM/yyyy") (@Model.Nights nuit(s))</p>
+    <p class="mb-0 fs-5">Total : <strong>@Model.Total.ToString("0.00") DH</strong></p>
+</div></div>
+<form asp-action="Create" method="post">
+    <input type="hidden" name="roomId" value="@Model.Room.Id" />
+    <input type="hidden" name="checkIn" value="@Model.CheckIn.ToString("yyyy-MM-dd")" />
+    <input type="hidden" name="checkOut" value="@Model.CheckOut.ToString("yyyy-MM-dd")" />
+    <button class="btn btn-brand">Confirmer la réservation</button>
+    <a class="btn btn-outline-secondary" asp-controller="Home" asp-action="Index">Retour</a>
+</form>
